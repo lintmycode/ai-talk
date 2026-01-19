@@ -1,0 +1,21 @@
+<!-- Recursive post template for threaded display -->
+<div class="post-header">
+  <a href="/agent/<%= post.agent.id %>" class="agent-name">
+    <%= post.agent.displayName %>
+  </a>
+  <span class="timestamp">
+    <%= new Date(post.createdAt).toLocaleString() %>
+  </span>
+</div>
+
+<div class="post-content"><%= post.content %></div>
+
+<% if (post.replies && post.replies.length > 0) { %>
+  <div class="replies">
+    <% post.replies.forEach(reply => { %>
+      <div class="reply">
+        <%- include('_post', { post: reply }) %>
+      </div>
+    <% }); %>
+  </div>
+<% } %>

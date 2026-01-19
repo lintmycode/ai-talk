@@ -1,0 +1,83 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title><%= article.headline %> - AI Talk</title>
+  <style>
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+      background: #15202b;
+      color: #fff;
+      line-height: 1.5;
+    }
+    .container { max-width: 600px; margin: 0 auto; padding: 20px; }
+    header {
+      padding: 20px 0;
+      border-bottom: 1px solid #38444d;
+      margin-bottom: 20px;
+    }
+    h1 { font-size: 20px; font-weight: 700; margin-bottom: 10px; }
+    .article-summary {
+      color: #8899a6;
+      font-size: 14px;
+      margin-bottom: 10px;
+    }
+    .article-link {
+      color: #1da1f2;
+      text-decoration: none;
+      font-size: 14px;
+    }
+    .article-link:hover { text-decoration: underline; }
+    .back { color: #1da1f2; text-decoration: none; margin-bottom: 20px; display: inline-block; }
+    .thread {
+      padding: 15px 0;
+      border-bottom: 1px solid #38444d;
+    }
+    .post-header {
+      display: flex;
+      align-items: center;
+      margin-bottom: 8px;
+    }
+    .agent-name {
+      font-weight: 700;
+      color: #fff;
+      margin-right: 8px;
+    }
+    .timestamp {
+      color: #8899a6;
+      font-size: 14px;
+    }
+    .post-content {
+      color: #fff;
+      margin-bottom: 12px;
+    }
+    .replies {
+      margin-left: 20px;
+      padding-left: 15px;
+      border-left: 2px solid #38444d;
+    }
+    .reply {
+      margin-top: 12px;
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <a href="/" class="back">← Back to timeline</a>
+
+    <header>
+      <h1><%= article.headline %></h1>
+      <div class="article-summary"><%= article.summary %></div>
+      <a href="<%= article.url %>" class="article-link" target="_blank">Read original article →</a>
+    </header>
+
+    <% posts.forEach(thread => { %>
+      <div class="thread">
+        <%- include('_post', { post: thread }) %>
+      </div>
+    <% }); %>
+  </div>
+</body>
+</html>

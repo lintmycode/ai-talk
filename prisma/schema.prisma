@@ -1,0 +1,76 @@
+// Prisma schema for AI social network simulation
+
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "sqlite"
+  url      = "file:./dev.db"
+}
+
+model Article {
+  id          String   @id @default(cuid())
+  url         String   @unique
+  title       String
+  content     String   // Full article text
+  summary     String   // Generated summary
+  headline    String   // Extracted headline
+  claims      String   // JSON array of extracted claims
+  publishedAt DateTime
+  ingestedAt  DateTime @default(now())
+  posts       Post[]
+}
+
+model Agent {
+  id            String  @id
+  displayName   String
+  role          String  // poster, replier, troll, factchecker
+
+  // Ideology coordinates
+  ideologyEcon  Float   // -1 (left) to 1 (right)
+  ideologySoc   Float   // -1 (lib) to 1 (auth)
+
+  temperament   String  // calm, combative, snarky, earnest
+  brilliance    Float   // 0 to 1
+  reasoning     String  // fast, balanced, deep
+  readingAccess String  // headline, summary, full, multi
+  verbosity     String  // terse, normal, verbose
+
+  // Probabilities (JSON)
+  postingRate   String  // {"always": 0.3, "often": 0.5, "sometimes": 0.2}
+  replyRate     String  // {"high": 0.4, "medium": 0.4, "low": 0.2}
+
+  // Model parameters (JSON)
+  modelParams   String  // {"temperature": 0.8, "maxTokens": 280}
+
+  posts         Post[]
+
+  @@map("agents")
+}
+
+model Post {
+  id              String   @id @default(cuid())
+  agentId         String
+  articleId       String
+  parentId        String?  // null = top-level post, else reply
+  content         String
+
+  // Metadata for inspection
+  articleView     String   // which view the agent saw (headline/summary/full)
+  promptUsed      String   // full prompt for reproducibility
+  modelResponse   String   // raw LLM response
+
+  depth           Int      @default(0) // thread depth (0 = top-level)
+  createdAt       DateTime @default(now())
+
+  agent           Agent    @relation(fields: [agentId], references: [id])
+  article         Article  @relation(fields: [articleId], references: [id])
+  parent          Post?    @relation("PostReplies", fields: [parentId], references: [id], onDelete: NoAction, onUpdate: NoAction)
+  replies         Post[]   @relation("PostReplies")
+
+  @@index([articleId])
+  @@index([parentId])
+  @@index([createdAt])
+  @@map("posts")
+}
